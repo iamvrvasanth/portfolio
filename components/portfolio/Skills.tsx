@@ -1,10 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 
 import { Container } from "@/components/Container";
-import { portfolioContent, profile } from "@/data/profile";
+import { portfolioContent, profile, type SkillTier } from "@/data/profile";
+import { cn } from "@/lib/utils";
+
+type TierFilter = "all" | SkillTier;
+
+const tierOptions: { id: TierFilter; label: string }[] = [
+  { id: "all", label: "All tiers" },
+  { id: 1, label: "Built with" },
+  { id: 2, label: "Working knowledge" },
+  { id: 3, label: "Learning" },
+];
 
 function Marquee({
   items,
@@ -13,59 +23,34 @@ function Marquee({
   items: readonly string[];
   direction: "left" | "right";
 }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (
-      !track ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    const tween =
-      direction === "left"
-        ? gsap.to(track, {
-            xPercent: -50,
-            duration: 32,
-            repeat: -1,
-            ease: "none",
-          })
-        : gsap.fromTo(
-            track,
-            { xPercent: -50 },
-            { xPercent: 0, duration: 36, repeat: -1, ease: "none" },
-          );
-    return () => {
-      tween.kill();
-      gsap.set(track, { clearProps: "transform" });
-    };
-  }, [direction]);
-
   return (
     <>
       <p className="sr-only">{items.join(", ")}</p>
       <div className="marquee-viewport overflow-hidden" aria-hidden="true">
-      <div
-        ref={trackRef}
-        className="marquee-track flex items-center gap-3 py-2"
-      >
-        {[0, 1].map((copy) => (
-          <div
-            key={copy}
-            className={`marquee-copy flex items-center gap-3 ${copy === 1 ? "marquee-clone" : ""}`}
-            aria-hidden={copy === 1}
-          >
-            {items.map((item) => (
-              <span key={`${copy}-${item}`} className="marquee-chip">
-                <span className="bg-secondary size-1.5 rounded-full" />
-                {item}
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
+        <div
+          className={cn(
+            "marquee-track gap-3 py-1.5",
+            direction === "left" ? "marquee-track-left" : "marquee-track-right",
+          )}
+        >
+          {[0, 1].map((copy) => (
+            <div
+              key={copy}
+              className={cn(
+                "flex items-center gap-3 pr-3",
+                copy === 1 && "marquee-clone",
+              )}
+              aria-hidden={copy === 1}
+            >
+              {items.map((item) => (
+                <span key={`${copy}-${item}`} className="marquee-chip">
+                  <span className="bg-accent-secondary size-1.5 rounded-full" />
+                  {item}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </>
   );
@@ -73,12 +58,16 @@ function Marquee({
 
 function SkillSpotlight({
   group,
+  tierFilter,
 }: {
   group: (typeof portfolioContent.skills.bento)[number];
+  tierFilter: TierFilter;
 }) {
   const spotlightRef = useRef<HTMLSpanElement>(null);
   const skills = profile.skills.filter(
-    (skill) => skill.category === group.category,
+    (skill) =>
+      skill.category === group.category &&
+      (tierFilter === "all" || skill.tier === tierFilter),
   );
 
   const moveSpotlight = (event: React.PointerEvent<HTMLElement>) => {
@@ -109,29 +98,43 @@ function SkillSpotlight({
     <article
       onPointerMove={moveSpotlight}
       onPointerLeave={resetSpotlight}
-      className="skill-bento-card group border-border bg-card/60 relative isolate min-h-52 overflow-hidden rounded-3xl border p-6 sm:p-8"
+      className="skill-bento-card border-border relative isolate flex h-full min-h-[16.5rem] flex-col overflow-hidden rounded-3xl border p-6 sm:p-7"
     >
       <span ref={spotlightRef} aria-hidden="true" className="bento-spotlight" />
       <div className="relative z-10 flex h-full flex-col">
-        <div className="mb-auto flex items-start justify-between gap-4">
-          <div>
-            <h3 className="font-heading text-xl font-medium tracking-tight">
-              {group.title}
-            </h3>
-            <p className="text-muted-foreground mt-2 max-w-xs text-sm leading-6">
-              {group.description}
-            </p>
-          </div>
-          <span className="text-muted-foreground font-mono text-xs">
-            {String(skills.length).padStart(2, "0")}
-          </span>
+        <div>
+          <h3 className="font-heading text-xl font-medium tracking-tight">
+            {group.title}
+          </h3>
+          <p className="text-muted-foreground mt-2 text-sm leading-6">
+            {group.description}
+          </p>
         </div>
-        <div className="mt-8 flex flex-wrap gap-2">
-          {skills.slice(0, 8).map((skill) => (
-            <span key={skill.id} className="skill-tag">
-              {skill.name}
-            </span>
-          ))}
+        <div className="mt-auto flex flex-wrap gap-2 pt-7">
+          {skills.length ? (
+            skills.map((skill) => (
+              <span
+                key={skill.id}
+                title={skill.tierLabel}
+                className={cn(
+                  "skill-tag",
+                  skill.tier === 1 && "text-foreground border-border",
+                )}
+              >
+                {skill.tier === 1 ? (
+                  <span
+                    className="bg-accent-secondary size-1.5 rounded-full"
+                    aria-hidden="true"
+                  />
+                ) : null}
+                {skill.name}
+              </span>
+            ))
+          ) : (
+            <p className="text-muted-foreground text-xs">
+              No items in this tier for {group.title}.
+            </p>
+          )}
         </div>
       </div>
     </article>
@@ -139,25 +142,51 @@ function SkillSpotlight({
 }
 
 export function Skills() {
+  const [tierFilter, setTierFilter] = useState<TierFilter>("all");
+
   return (
     <section
       id="skills"
-      className="section-wrap border-border/70 overflow-hidden border-t"
+      className="section-wrap border-border w-full overflow-hidden border-t"
     >
       <Container>
-        <div className="grid grid-cols-4 gap-8 md:grid-cols-8 lg:grid-cols-12 lg:items-end">
-          <div className="col-span-4 md:col-span-6 lg:col-span-7">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+          <div className="lg:col-span-7">
             <p className="section-kicker">{portfolioContent.skills.kicker}</p>
-            <h2 className="font-heading mt-5 max-w-3xl text-3xl leading-tight tracking-[-0.055em] sm:text-5xl">
+            <h2 className="font-heading text-section mt-4 max-w-3xl text-balance">
               {portfolioContent.skills.title}
             </h2>
           </div>
-          <p className="text-muted-foreground col-span-4 max-w-md text-sm leading-7 md:col-span-5 md:col-start-4 lg:col-span-4 lg:col-start-9">
-            {portfolioContent.skills.description}
-          </p>
+          <div className="space-y-4 lg:col-span-5 lg:justify-self-end">
+            <p className="text-muted-foreground max-w-md text-sm leading-7">
+              {portfolioContent.skills.description}
+            </p>
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Filter skills by experience tier"
+            >
+              {tierOptions.map((option) => (
+                <button
+                  key={String(option.id)}
+                  type="button"
+                  onClick={() => setTierFilter(option.id)}
+                  aria-pressed={tierFilter === option.id}
+                  className={cn(
+                    "min-h-9 rounded-full border px-3.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97]",
+                    tierFilter === option.id
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="mt-12 space-y-1">
+        <div className="mt-10 space-y-1">
           <Marquee
             items={portfolioContent.skills.firstMarquee}
             direction="left"
@@ -168,23 +197,25 @@ export function Skills() {
           />
         </div>
 
-        <div className="mt-12 grid grid-cols-4 gap-3 md:grid-cols-8 lg:grid-cols-12 lg:gap-4">
-          {portfolioContent.skills.bento.map((group, index) => (
-            <div
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {portfolioContent.skills.bento.map((group) => (
+            <SkillSpotlight
               key={group.title}
-              className={
-                index === 0
-                  ? "col-span-4 md:col-span-4 lg:col-span-7"
-                  : index === 1
-                    ? "col-span-4 md:col-span-4 lg:col-span-5"
-                    : index === 2
-                      ? "col-span-4 md:col-span-4 lg:col-span-5"
-                      : "col-span-4 md:col-span-4 lg:col-span-7"
-              }
-            >
-              <SkillSpotlight group={group} />
-            </div>
+              group={group}
+              tierFilter={tierFilter}
+            />
           ))}
+        </div>
+
+        <div className="text-muted-foreground mt-6 flex flex-wrap items-center gap-6 text-xs">
+          <span className="inline-flex items-center gap-2">
+            <span
+              className="bg-accent-secondary size-1.5 rounded-full"
+              aria-hidden="true"
+            />
+            Dot indicates built in shipped portfolio projects
+          </span>
+          <span>Languages: Python · SQL · TypeScript · JavaScript · C/C++ · Java</span>
         </div>
       </Container>
     </section>

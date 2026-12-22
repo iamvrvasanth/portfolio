@@ -1,112 +1,114 @@
-"use client";
-
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 import { Container } from "@/components/Container";
+import { Counter } from "@/components/Counter";
 import { portfolioContent, profile } from "@/data/profile";
 
-gsap.registerPlugin(ScrollTrigger);
+const aboutParagraphs = [
+  portfolioContent.about.lead,
+  profile.about,
+  portfolioContent.about.closing,
+];
 
 export function About() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (
-      !section ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    const context = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>("[data-about-line]").forEach((line) => {
-        gsap.fromTo(
-          line,
-          { opacity: 0.24 },
-          {
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: line,
-              start: "top 78%",
-              end: "top 42%",
-              scrub: true,
-            },
-          },
-        );
-      });
-    }, section);
-
-    return () => context.revert();
-  }, []);
-
-  const aboutLines = [
-    portfolioContent.about.lead,
-    ...profile.about.split(/(?<=[.!?])\s+/),
-    portfolioContent.about.closing,
-  ];
-
   return (
     <section
-      ref={sectionRef}
       id="about"
-      className="section-wrap border-border/70 border-t"
+      className="section-wrap border-border w-full border-t"
     >
-      <Container className="grid grid-cols-4 gap-12 md:grid-cols-8 lg:grid-cols-12 lg:gap-16">
-        <div className="hidden lg:col-span-5 lg:block">
-          <div
-            data-about-portrait-anchor
-            aria-hidden="true"
-            className="about-portrait-anchor lg:sticky lg:top-[18vh]"
-          />
-        </div>
-
-        <div className="col-span-4 md:col-span-8 lg:col-span-6 lg:col-start-7">
-          <p className="section-kicker">{portfolioContent.about.kicker}</p>
-          <h2 className="font-heading mt-5 max-w-2xl text-3xl leading-tight tracking-[-0.055em] sm:text-5xl">
-            {portfolioContent.about.title}
-          </h2>
-          <div className="mt-10 space-y-6">
-            {aboutLines.map((line, index) => (
-              <p
-                key={`${index}-${line.slice(0, 20)}`}
-                data-about-line
-                className="text-foreground/75 max-w-2xl text-lg leading-8 sm:text-xl sm:leading-9"
-              >
-                {line}
-              </p>
-            ))}
+      <Container className="space-y-16">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="space-y-6 lg:col-span-5">
+            <p className="section-kicker">{portfolioContent.about.kicker}</p>
+            <h2 className="font-heading text-section text-balance">
+              {portfolioContent.about.title}
+            </h2>
+            <p className="text-muted-foreground font-mono text-xs tracking-[0.12em] uppercase">
+              {profile.location} · Graduating 2027
+            </p>
           </div>
 
-          <div className="border-border mt-14 border-t pt-7">
-            <p className="section-kicker">
-              {portfolioContent.about.educationLabel}
-            </p>
-            <div className="mt-5 space-y-6">
-              {profile.education.map((item) => (
+          <div className="space-y-5 lg:col-span-7">
+            {aboutParagraphs.map((paragraph, idx) => (
+              <p
+                key={idx}
+                className={
+                  idx === 0
+                    ? "text-foreground max-w-[68ch] text-xl leading-8 font-medium text-pretty sm:text-2xl sm:leading-9"
+                    : idx === 2
+                      ? "text-accent-secondary font-mono text-sm font-medium tracking-wide"
+                      : "text-muted-foreground max-w-[68ch] text-base leading-8 text-pretty sm:text-lg sm:leading-8"
+                }
+              >
+                {paragraph}
+              </p>
+            ))}
+
+            {/* How I work */}
+            <div className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-3">
+              {profile.howIWork.map((item, idx) => (
                 <article
                   key={item.id}
-                  className="grid gap-2 sm:grid-cols-[1fr_auto]"
+                  className="border-border bg-card flex h-full flex-col rounded-2xl border p-5"
                 >
-                  <div>
-                    <h3 className="font-heading text-lg font-medium">
-                      {item.degree}
-                    </h3>
-                    <p className="text-muted-foreground mt-1 text-sm">
-                      {item.school}
-                    </p>
-                  </div>
-                  <p className="text-muted-foreground font-mono text-xs sm:text-right">
-                    {item.endLabel}
-                    <br />
-                    {portfolioContent.about.gradeLabel} {item.cgpa}
+                  <span className="text-accent-secondary font-mono text-[0.68rem] tracking-[0.16em]">
+                    0{idx + 1}
+                  </span>
+                  <h3 className="font-heading mt-3 text-base font-medium">
+                    {item.title}
+                  </h3>
+                  <p className="text-muted-foreground mt-2 text-sm leading-6">
+                    {item.description}
                   </p>
                 </article>
               ))}
             </div>
+          </div>
+        </div>
+
+        {/* Full-width verified metrics wall */}
+        <div className="border-border border-t pt-12">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <p className="section-kicker">Measured evidence across repositories</p>
+            <Link
+              href="/projects"
+              className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs font-medium transition-colors"
+            >
+              Inspect source projects
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+            {profile.metricsWall.map((metric) => {
+              const card = (
+                <div className="border-border bg-card hover:border-accent-secondary/40 flex h-full flex-col justify-between rounded-2xl border p-5 transition-colors duration-200">
+                  <p className="font-heading text-foreground text-2xl font-medium tracking-tight sm:text-3xl">
+                    <Counter
+                      value={metric.value}
+                      decimals={metric.decimals}
+                      suffix={metric.suffix}
+                      displayValue={metric.displayValue}
+                    />
+                  </p>
+                  <p className="text-muted-foreground mt-3 text-xs leading-5">
+                    {metric.label}
+                  </p>
+                </div>
+              );
+
+              return metric.sourceProjectSlug ? (
+                <Link
+                  key={metric.id}
+                  href={`/projects/${metric.sourceProjectSlug}`}
+                  className="block h-full"
+                >
+                  {card}
+                </Link>
+              ) : (
+                <div key={metric.id}>{card}</div>
+              );
+            })}
           </div>
         </div>
       </Container>

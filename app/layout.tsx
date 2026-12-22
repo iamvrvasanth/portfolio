@@ -3,7 +3,6 @@ import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 
 import { SiteChrome } from "@/components/SiteChrome";
 import { ThemeProvider } from "@/components/theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { profile } from "@/data/profile";
 
 import "./globals.css";
@@ -46,24 +45,22 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable} ${geistMono.variable} h-full`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${geistMono.variable} h-full dark`}
     >
       <body className="relative flex min-h-full flex-col antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem={false}
-          disableTransitionOnChange={false}
+          storageKey="theme"
         >
-          <TooltipProvider>
-            <a
-              href="#main-content"
-              className="bg-primary text-primary-foreground focus:ring-ring sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:ring-2"
-            >
-              Skip to content
-            </a>
-            <SiteChrome>{children}</SiteChrome>
-          </TooltipProvider>
+          <a
+            href="#main-content"
+            className="bg-primary text-primary-foreground focus:ring-ring sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:ring-2"
+          >
+            Skip to content
+          </a>
+          <SiteChrome>{children}</SiteChrome>
         </ThemeProvider>
       </body>
     </html>

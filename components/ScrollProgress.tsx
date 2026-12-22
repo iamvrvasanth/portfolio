@@ -15,8 +15,8 @@ export function ScrollProgress() {
       aria-valuenow={Math.round(progress * 100)}
     >
       <div
-        className="from-accent-primary to-accent-secondary h-full bg-linear-to-r transition-[width] duration-75"
-        style={{ width: `${progress * 100}%` }}
+        className="scroll-progress-bar"
+        style={{ transform: `scaleX(${progress})` }}
       />
     </div>
   );

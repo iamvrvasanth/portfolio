@@ -16,6 +16,7 @@ Advanced Data Science & AI/ML Engineer portfolio (Next.js App Router).
 ```bash
 # requires Node.js and pnpm
 corepack pnpm install
+Copy-Item .env.example .env.local
 corepack pnpm dev
 ```
 
@@ -26,6 +27,16 @@ corepack pnpm build   # production build
 corepack pnpm start   # serve production build
 corepack pnpm lint    # ESLint
 ```
+
+## Contact form email
+
+1. Create a Resend account and an API key at [resend.com/api-keys](https://resend.com/api-keys).
+2. Copy `.env.example` to `.env.local` and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL`.
+3. Restart the dev server after changing environment variables. Set the same values in your hosting dashboard before deploying.
+
+Resend's test sender, `onboarding@resend.dev`, can only deliver to the email address used to sign up for Resend. To send from a custom address, verify its domain in Resend and use that address for `CONTACT_FROM_EMAIL`. Keep the API key in server-side environment variables; never add it to a `NEXT_PUBLIC_` variable.
+
+For Cloudflare Workers, configure these values under the Worker’s Settings → Variables and Secrets (store `RESEND_API_KEY` as a secret), authenticate Wrangler in the browser, then run `corepack pnpm deploy:cloudflare`.
 
 ## Editing portfolio content
 

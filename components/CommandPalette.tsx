@@ -104,12 +104,9 @@ export function CommandPalette({
           },
           {
             id: "email",
-            label: "Email Vasanth",
+            label: "Contact Vasanth",
             icon: Mail,
-            onSelect: () =>
-              run(() => {
-                window.location.href = `mailto:${profile.email}`;
-              }),
+            onSelect: () => run(() => router.push("/#contact")),
           },
           {
             id: "projects",

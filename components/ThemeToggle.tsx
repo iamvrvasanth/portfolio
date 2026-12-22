@@ -2,39 +2,24 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-
-  if (!mounted) {
-    return (
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label="Toggle theme"
-        disabled
-      />
-    );
-  }
-
-  const isDark = resolvedTheme === "dark";
+  const isDark = resolvedTheme ? resolvedTheme === "dark" : true;
 
   return (
     <Button
-      variant="outline"
+      type="button"
+      variant="ghost"
       size="icon"
+      className="border-border bg-card/50 hover:bg-muted size-9 rounded-full border"
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
-      {isDark ? <Sun /> : <Moon />}
+      <Sun className="hidden size-4 dark:block" aria-hidden="true" />
+      <Moon className="block size-4 dark:hidden" aria-hidden="true" />
     </Button>
   );
 }

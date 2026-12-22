@@ -7,6 +7,11 @@ type ContainerProps = {
   id?: string;
 };
 
+/**
+ * Full-screen fluid editorial container aligned to a single site-wide rail.
+ * Keeps consistent architectural side margins from mobile through ultrawide
+ * instead of boxing content into a narrow centered column.
+ */
 export function Container({
   children,
   className,
@@ -17,7 +22,7 @@ export function Container({
     <Comp
       id={id}
       className={cn(
-        "mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-10 xl:px-12",
+        "mx-auto w-full max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20",
         className,
       )}
     >
